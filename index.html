@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Satish Maurya — Backend &amp; Platform Engineer</title>
+<meta name="description" content="Portfolio of Satish Maurya, Software Developer at Cisco. Event ingestion, Kafka cell architecture, identity systems, and Arogya Vault." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#eef1f4; --bg2:#e3e9ee; --panel:#ffffff; --panel2:#f4f7f9;
+    --ink:#0c1620; --muted:#4d5f6e; --line:#c9d4dd;
+    --signal:#00796b; --signal-ink:#ffffff; --amber:#b25e00; --blue:#1458b4;
+    --hero-bg:#0a141f; --hero-ink:#eef6f8; --hero-muted:#9db4c2; --hero-line:#22384a;
+    --chip:#e6edf2; --shadow:0 18px 44px rgba(10,25,40,.13);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1119; --bg2:#0d1621; --panel:#101c29; --panel2:#0d1824;
+      --ink:#e8f0f5; --muted:#9db0bf; --line:#233647;
+      --signal:#2dd4bf; --signal-ink:#04211d; --amber:#f2a541; --blue:#6db3f2;
+      --chip:#162636; --shadow:0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+  }
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16.5px;line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button,a.btn{min-height:40px}
+  h1,h2,h3{font-family:"Archivo",sans-serif;line-height:1.05;margin:0;letter-spacing:-.01em}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  section{padding:72px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+  .sec-head h2{font-size:clamp(1.7rem,4.5vw,2.5rem);font-weight:800}
+  .sec-num{font-family:"JetBrains Mono",monospace;color:var(--signal);font-weight:700;font-size:.95rem}
+  .sec-sub{color:var(--muted);max-width:680px;margin:0 0 30px}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;background:var(--hero-bg);color:var(--hero-ink);overflow:hidden}
+  #stream{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(10,20,31,.92) 30%,rgba(10,20,31,.45) 68%,rgba(10,20,31,.15));pointer-events:none}
+  .hero-inner{position:relative;z-index:2;padding-top:64px}
+  .status{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--hero-line);background:rgba(16,32,47,.75);border-radius:999px;padding:7px 15px;font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--hero-muted)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 0 rgba(45,212,191,.6);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,212,191,.55)}70%{box-shadow:0 0 0 9px rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
+  .hero h1{font-size:clamp(2.9rem,9vw,5.6rem);font-weight:900;margin:26px 0 6px;text-transform:uppercase}
+  .hero h1 .thin{display:block;color:transparent;-webkit-text-stroke:2px #7fd8cc}
+  .role{font-size:clamp(1.1rem,3vw,1.45rem);font-weight:600;color:#cfe3ec;max-width:640px;margin:10px 0 0}
+  .role b{color:#2dd4bf}
+  .hero p.lede{color:var(--hero-muted);max-width:600px;margin:16px 0 0}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 44px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 20px;font-weight:600;font-size:.98rem;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:transform .15s ease,background .15s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:#2dd4bf;color:#04211d}
+  .btn-primary:hover{background:#5eead4}
+  .btn-ghost{background:rgba(16,32,47,.7);color:var(--hero-ink);border-color:var(--hero-line)}
+  .btn-ghost:hover{border-color:#2dd4bf}
+  .lanes{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 26px;font-family:"JetBrains Mono",monospace;font-size:.74rem;color:var(--hero-muted)}
+  .lanes span{border:1px dashed var(--hero-line);border-radius:8px;padding:5px 10px;background:rgba(10,20,31,.55)}
+  .lanes span b{color:#f2a541;font-weight:500}
+  .stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--hero-line);background:rgba(8,16,25,.72);backdrop-filter:blur(4px)}
+  .stat{padding:22px 20px;border-right:1px solid var(--hero-line)}
+  .stat:last-child{border-right:0}
+  .stat .num{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(1.5rem,4vw,2.2rem);color:#fff}
+  .stat .num em{font-style:normal;color:#2dd4bf}
+  .stat .lbl{color:var(--hero-muted);font-size:.85rem;line-height:1.4;margin-top:2px}
+  @media(max-width:680px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--hero-line)}}
+
+  /* ---------- SYSTEM EXPLORER ---------- */
+  .explorer{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:stretch}
+  @media(max-width:840px){.explorer{grid-template-columns:1fr}}
+  .diagram{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .diagram svg{width:100%;height:auto;display:block}
+  .node{cursor:pointer}
+  .node rect{fill:var(--panel2);stroke:var(--line);stroke-width:1.5;transition:stroke .15s,fill .15s}
+  .node text{fill:var(--ink);font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700}
+  .node .sub{fill:var(--muted);font-weight:400;font-size:10.5px}
+  .node:hover rect,.node.active rect{stroke:var(--signal);fill:var(--chip)}
+  .node.active rect{stroke-width:2.5}
+  .edge{stroke:var(--muted);stroke-width:1.6;fill:none;marker-end:url(#arrow);opacity:.65}
+  .flowdot{fill:var(--signal)}
+  .detail{background:var(--hero-bg);color:var(--hero-ink);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .detail .tag{font-family:"JetBrains Mono",monospace;font-size:.75rem;color:#2dd4bf;letter-spacing:.08em;text-transform:uppercase}
+  .detail h3{font-size:1.55rem;font-weight:800;margin:10px 0 12px}
+  .detail p{color:#c3d5df;margin:0 0 16px}
+  .detail ul{margin:0;padding:0;list-style:none}
+  .detail li{padding:9px 0 9px 26px;position:relative;border-top:1px solid var(--hero-line);color:#dbe8ef;font-size:.96rem}
+  .detail li::before{content:"▸";position:absolute;left:4px;color:#f2a541}
+  .hint{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--muted);margin-top:12px}
+
+  /* ---------- TIMELINE ---------- */
+  .tl{position:relative;margin-top:8px;padding-left:30px}
+  .tl::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--signal),var(--line))}
+  .tl-item{position:relative;padding:0 0 34px}
+  .tl-item::before{content:"";position:absolute;left:-29px;top:7px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--signal)}
+  .tl-when{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--amber);font-weight:700;letter-spacing:.04em}
+  .tl-item h3{font-size:1.35rem;font-weight:800;margin:4px 0 2px}
+  .tl-org{color:var(--muted);font-weight:600;margin-bottom:10px}
+  .tl-item p{margin:0 0 12px;max-width:760px}
+  .tags{display:flex;gap:7px;flex-wrap:wrap}
+  .tags span{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.8rem;font-family:"JetBrains Mono",monospace}
+
+  /* ---------- AROGYA ---------- */
+  .arogya{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--radius) + 6px);padding:34px;box-shadow:var(--shadow)}
+  @media(max-width:840px){.arogya{grid-template-columns:1fr;padding:24px}}
+  .arogya h3{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:900}
+  .arogya h3 em{font-style:normal;color:var(--signal)}
+  .feat{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:0}
+  .feat li{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:12px}
+  .feat li b{min-width:118px;font-family:"JetBrains Mono",monospace;font-size:.82rem;color:var(--signal);padding-top:3px}
+  @media(max-width:480px){.feat li{flex-direction:column;gap:2px}}
+  .mock{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .mock-head{display:flex;justify-content:space-between;align-items:center;font-family:"JetBrains Mono",monospace;font-size:.76rem;color:var(--muted);margin-bottom:14px}
+  .mock-head .pill{background:var(--signal);color:var(--signal-ink);border-radius:999px;padding:3px 11px;font-weight:700}
+  .mock h4{margin:0 0 4px;font-family:"Archivo",sans-serif;font-size:1.05rem}
+  .mock .cap{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+  .mock svg{width:100%;height:auto;display:block}
+  .mock-rows{margin-top:14px;display:grid;gap:9px}
+  .mock-row{display:flex;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.9rem}
+  .mock-row span:last-child{font-family:"JetBrains Mono",monospace;color:var(--signal);font-weight:700;white-space:nowrap}
+
+  /* ---------- SKILLS ---------- */
+  .filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}
+  .filters button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 18px;font-family:inherit;font-weight:600;font-size:.92rem;cursor:pointer;transition:all .15s}
+  .filters button:hover{border-color:var(--signal)}
+  .filters button.on{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+  .skill-grid{display:flex;flex-wrap:wrap;gap:10px}
+  .skill{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 17px;font-weight:600;display:flex;align-items:center;gap:9px;transition:opacity .2s,transform .2s}
+  .skill small{font-family:"JetBrains Mono",monospace;color:var(--muted);font-weight:400;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+  .skill.hide{display:none}
+
+  /* ---------- CP ---------- */
+  .cp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:840px){.cp-grid{grid-template-columns:1fr}}
+  .cp{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+  .cp .plat{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
+  .cp .rating{font-family:"Archivo",sans-serif;font-weight:900;font-size:2.7rem;margin:8px 0 0;line-height:1}
+  .cp .title{font-weight:700;color:var(--amber);margin:5px 0 16px}
+  .bar{height:9px;border-radius:99px;background:var(--chip);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--signal));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .cp p{color:var(--muted);font-size:.93rem;margin:14px 0 0}
+
+  /* ---------- TERMINAL ---------- */
+  .term{background:#08111b;border:1px solid #1d3042;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  .term-bar{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid #1d3042;font-family:"JetBrains Mono",monospace;font-size:.78rem;color:#8fa9ba}
+  .term-bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .term-body{padding:22px;min-height:190px;font-family:"JetBrains Mono",monospace;font-size:.94rem;line-height:1.75;color:#d7e6ee;white-space:pre-wrap;word-break:break-word}
+  .term-body .q{color:#f2a541}
+  .term-body .a{color:#a7f3ea}
+  .caret{display:inline-block;width:9px;height:1.05em;background:#2dd4bf;vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .term-qs{display:flex;gap:9px;flex-wrap:wrap;padding:0 22px 22px}
+  .term-qs button{background:#10202f;color:#d7e6ee;border:1px solid #274156;border-radius:999px;padding:9px 16px;font-family:"JetBrains Mono",monospace;font-size:.82rem;cursor:pointer;transition:border-color .15s}
+  .term-qs button:hover,.term-qs button.on{border-color:#2dd4bf;color:#a7f3ea}
+
+  /* ---------- FOOTER ---------- */
+  footer{margin-top:84px;background:var(--hero-bg);color:var(--hero-ink)}
+  .foot{padding-top:60px;padding-bottom:46px}
+  .foot h2{font-size:clamp(2rem,6vw,3.4rem);font-weight:900;max-width:640px}
+  .foot h2 em{font-style:normal;color:#2dd4bf}
+  .foot p{color:var(--hero-muted);max-width:560px}
+  .foot-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .foot-meta{border-top:1px solid var(--hero-line);padding-top:20px;padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--hero-muted)}
+  .reveal{opacity:1}
+  @media (prefers-reduced-motion: no-preference){
+    .reveal.armed{opacity:0;transform:translateY(22px)}
+    .reveal.armed.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <canvas id="stream" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <span class="status"><span class="dot"></span> software-developer@cisco · bengaluru, india</span>
+    <h1>Satish<span class="thin">Maurya</span></h1>
+    <p class="role">Backend &amp; platform engineer building the plumbing behind <b>security telemetry at scale</b> — event ingestion, Kafka cells, identity.</p>
+    <p class="lede">Mechanical engineer from IIT (BHU) who fell for distributed systems. At Cisco I own WebSocket ingestion and event processing for firewall, malware, intrusion and AI Defense signals — and on the side I built Arogya Vault, a privacy-first AI health vault.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#systems">Explore the systems ↓</a>
+      <button class="btn btn-ghost" id="copyEmail" type="button">Copy email</button>
+      <a class="btn btn-ghost" href="https://linkedin.com/in/satish2002ml" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+    <div class="lanes" aria-hidden="true">
+      <span><b>ingest</b> asa · ftd · syslog</span>
+      <span><b>parse</b> file · malware · intrusion</span>
+      <span><b>route</b> kafka cells · fan-out</span>
+      <span><b>cache</b> redis / valkey</span>
+      <span><b>identity</b> jwt · mtls</span>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num"><span data-count="3">0</span><em>M</em></div><div class="lbl">CHO scale-tested in Network Discovery</div></div>
+    <div class="stat"><div class="num"><span data-count="1200">0</span><em>+</em></div><div class="lbl">DSA problems solved</div></div>
+    <div class="stat"><div class="num"><span data-count="2016">0</span></div><div class="lbl">LeetCode rating — Knight</div></div>
+    <div class="stat"><div class="num"><span data-count="8.37" data-dec="2">0</span></div><div class="lbl">CGPA, IIT (BHU) Varanasi</div></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= SYSTEM EXPLORER ================= -->
+  <section id="systems" class="reveal">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The system I run</h2></div>
+    <p class="sec-sub">A map of the production surface I work on at Cisco. Tap any node — each one is a real piece of the platform, with the bugs I killed and the pieces I designed.</p>
+    <div class="explorer">
+      <div>
+        <div class="diagram">
+          <svg viewBox="0 0 560 380" role="group" aria-label="Interactive architecture diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path>
+              </marker>
+            </defs>
+            <path class="edge" d="M150,70 H205"></path>
+            <path class="edge" d="M355,70 H410"></path>
+            <path class="edge" d="M280,108 V150"></path>
+            <path class="edge" d="M150,190 H205"></path>
+            <path class="edge" d="M355,190 H410"></path>
+            <path class="edge" d="M280,228 V270"></path>
+            <path class="edge" d="M150,310 H205"></path>
+            <path class="edge" d="M355,310 H410"></path>
+            <g class="node" data-node="ingest" tabindex="0" role="button" aria-label="Ingestion">
+              <rect x="10" y="38" width="140" height="64" rx="12"></rect>
+              <text x="80" y="66" text-anchor="middle">INGESTION</text>
+              <text class="sub" x="80" y="85" text-anchor="middle">websocket streams</text>
+            </g>
+            <g class="node" data-node="parse" tabindex="0" role="button" aria-label="Parsers">
+              <rect x="210" y="38" width="140" height="64" rx="12"></rect>
+              <text x="280" y="66" text-anchor="middle">PARSERS</text>
+              <text class="sub" x="280" y="85" text-anchor="middle">go · per-event-type</text>
+            </g>
+            <g class="node" data-node="identity" tabindex="0" role="button" aria-label="Identity">
+              <rect x="410" y="38" width="140" height="64" rx="12"></rect>
+              <text x="480" y="66" text-anchor="middle">IDENTITY</text>
+              <text class="sub" x="480" y="85" text-anchor="middle">piam jwt · mtls</text>
+            </g>
+            <g class="node" data-node="config" tabindex="0" role="button" aria-label="Config service">
+              <rect x="10" y="158" width="140" height="64" rx="12"></rect>
+              <text x="80" y="186" text-anchor="middle">CONFIG SVC</text>
+              <text class="sub" x="80" y="205" text-anchor="middle">cell placement</text>
+            </g>
+            <g class="node" data-node="kafka" tabindex="0" role="button" aria-label="Kafka cells">
+              <rect x="210" y="158" width="140" height="64" rx="12"></rect>
+              <text x="280" y="186" text-anchor="middle">KAFKA CELLS</text>
+              <text class="sub" x="280" y="205" text-anchor="middle">fan-out consumer</text>
+            </g>
+            <g class="node" data-node="cache" tabindex="0" role="button" aria-label="Cache">
+              <rect x="410" y="158" width="140" height="64" rx="12"></rect>
+              <text x="480" y="186" text-anchor="middle">REDIS/VALKEY</text>
+              <text class="sub" x="480" y="205" text-anchor="middle">read-through cache</text>
+            </g>
+            <g class="node" data-node="notify" tabindex="0" role="button" aria-label="Notifications">
+              <rect x="10" y="278" width="140" height="64" rx="12"></rect>
+              <text x="80" y="306" text-anchor="middle">NOTIFY</text>
+              <text class="sub" x="80" y="325" text-anchor="middle">term-end alerts</text>
+            </g>
+            <g class="node" data-node="observe" tabindex="0" role="button" aria-label="Observability">
+              <rect x="210" y="278" width="140" height="64" rx="12"></rect>
+              <text x="280" y="306" text-anchor="middle">OBSERVE</text>
+              <text class="sub" x="280" y="325" text-anchor="middle">splunk · pagerduty</text>
+            </g>
+            <g class="node" data-node="scale" tabindex="0" role="button" aria-label="Scale testing">
+              <rect x="410" y="278" width="140" height="64" rx="12"></rect>
+              <text x="480" y="306" text-anchor="middle">SCALE TEST</text>
+              <text class="sub" x="480" y="325" text-anchor="middle">3M CHO · v3 streams</text>
+            </g>
+          </svg>
+        </div>
+        <p class="hint">// click a node to inspect it</p>
+      </div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= EXPERIENCE ================= -->
+  <section class="reveal">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Where I've shipped</h2></div>
+    <p class="sec-sub">Two years of production systems, one detour into data science, and a mechanical engineering degree that taught me to think in systems before I ever wrote Go.</p>
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-when">OCT 2024 — PRESENT</div>
+        <h3>Software Developer</h3>
+        <div class="tl-org">Cisco</div>
+        <p>Own WebSocket ingestion and event processing across ASA, FTD, syslog, file, malware, intrusion and AI Defense events. Led the PIAM JWT identity cutover to enterprise and product-instance IDs (including tenant merge), shipped a subscription term-end API with feature-flagged Kafka notifications, and drove the first US production deploy of the SNA service — probes, CI/Sonar gates, PagerDuty and runbooks included. Designed a cell-based Config Service that places tenants on Kafka cells with a Redis/Valkey read-through cache and pub/sub invalidation.</p>
+        <div class="tags"><span>Go</span><span>Kafka</span><span>Redis/Valkey</span><span>WebSocket</span><span>gRPC</span><span>JWT/mTLS</span><span>AWS</span><span>Splunk</span></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-when">JUL — SEP 2024</div>
+        <h3>Data Scientist Trainee</h3>
+        <div class="tl-org">Tiger Analytics · Chennai</div>
+        <p>A short, sharp introduction to working with real data pipelines and analytics — the bridge between my engineering degree and a career in software.</p>
+        <div class="tags"><span>Python</span><span>Data analysis</span></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-when">2020 — 2024</div>
+        <h3>B.Tech, Mechanical Engineering</h3>
+        <div class="tl-org">IIT (BHU) Varanasi · CGPA 8.37/10</div>
+        <p>Four years of thermodynamics and machine design by day; data structures, algorithms and competitive programming by night. The systems thinking transferred. The 1,200+ solved problems did the rest.</p>
+        <div class="tags"><span>DSA</span><span>DBMS</span><span>Operating systems</span><span>Networking</span><span>OOP</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AROGYA VAULT ================= -->
+  <section class="reveal">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Built on my own time</h2></div>
+    <p class="sec-sub">The project that proves the range: a full-stack, security-hardened AI product, designed and built end to end.</p>
+    <div class="arogya">
+      <div>
+        <h3>Arogya <em>Vault</em></h3>
+        <p>A privacy-first, multi-tenant health vault. Upload blood-test PDFs and prescriptions; it extracts biomarkers, tracks trends and medications, generates a Doctor Brief you can hand to your physician, and answers grounded questions about your own reports through Ask Arogya.</p>
+        <ul class="feat">
+          <li><b>EXTRACTION</b><span>Docling + RapidOCR pipeline turning lab PDFs into structured biomarkers</span></li>
+          <li><b>AI / RAG</b><span>Hybrid retrieval with Ollama → Groq → Gemini → OpenRouter failover and PII scrubbing before any model sees your data</span></li>
+          <li><b>SECURITY</b><span>Argon2id hashing, sessions, CSRF protection, rate limiting, hardened zero-egress Docker + Caddy deployment</span></li>
+          <li><b>STACK</b><span>FastAPI, SQLite (WAL + FTS5), vanilla HTML/CSS/JS frontend, 5 end-to-end test suites</span></li>
+        </ul>
+      </div>
+      <div class="mock" aria-hidden="true">
+        <div class="mock-head"><span>arogya-vault · trends</span><span class="pill">private by design</span></div>
+        <h4>Biomarker trend</h4>
+        <p class="cap">Every report you upload becomes a point on the line — drift is visible before it becomes a problem.</p>
+        <svg viewBox="0 0 420 150">
+          <line x1="0" y1="38" x2="420" y2="38" stroke="var(--line)" stroke-dasharray="4 5"></line>
+          <line x1="0" y1="112" x2="420" y2="112" stroke="var(--line)" stroke-dasharray="4 5"></line>
+          <path d="M8,118 C60,110 84,86 128,90 C172,94 196,64 244,58 C292,52 316,70 360,52 L412,40" fill="none" stroke="var(--signal)" stroke-width="3" stroke-linecap="round"></path>
+          <circle cx="128" cy="90" r="5" fill="var(--panel)" stroke="var(--signal)" stroke-width="3"></circle>
+          <circle cx="244" cy="58" r="5" fill="var(--panel)" stroke="var(--signal)" stroke-width="3"></circle>
+          <circle cx="412" cy="40" r="6" fill="var(--amber)"></circle>
+        </svg>
+        <div class="mock-rows">
+          <div class="mock-row"><span>Doctor Brief</span><span>ready to share</span></div>
+          <div class="mock-row"><span>Ask Arogya</span><span>grounded answers</span></div>
+          <div class="mock-row"><span>Data egress</span><span>zero</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section class="reveal">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Toolbox</h2></div>
+    <p class="sec-sub">Filter by layer. Everything here is something I've used in production or shipped a project with — no logo-collecting.</p>
+    <div class="filters" id="filters">
+      <button type="button" class="on" data-f="all">All</button>
+      <button type="button" data-f="lang">Languages</button>
+      <button type="button" data-f="stream">Streaming &amp; data</button>
+      <button type="button" data-f="cloud">Cloud &amp; DevOps</button>
+      <button type="button" data-f="sec">Security &amp; identity</button>
+      <button type="button" data-f="core">CS core</button>
+    </div>
+    <div class="skill-grid" id="skillGrid"></div>
+  </section>
+
+  <!-- ================= CP ================= -->
+  <section class="reveal">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Competitive programming</h2></div>
+    <p class="sec-sub">The habit underneath everything: 1,200+ problems, three platforms, and ratings that say the fundamentals are not a phase.</p>
+    <div class="cp-grid">
+      <div class="cp">
+        <div class="plat">LeetCode</div>
+        <div class="rating">2016</div>
+        <div class="title">Knight</div>
+        <div class="bar"><i data-w="84"></i></div>
+        <p>1,200+ problems solved across data structures, graphs, DP and system-design-adjacent puzzles.</p>
+      </div>
+      <div class="cp">
+        <div class="plat">CodeChef</div>
+        <div class="rating">1895</div>
+        <div class="title">4-star · max rating</div>
+        <div class="bar"><i data-w="76"></i></div>
+        <p>Consistent contest performance under time pressure — speed and correctness, not just correctness.</p>
+      </div>
+      <div class="cp">
+        <div class="plat">Codeforces</div>
+        <div class="rating">1434</div>
+        <div class="title">Specialist</div>
+        <div class="bar"><i data-w="62"></i></div>
+        <p>Algorithmic problem-solving against the toughest field in competitive programming.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TERMINAL ================= -->
+  <section class="reveal">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Ask the portfolio</h2></div>
+    <p class="sec-sub">No chatbot theatre — just the questions people actually ask, answered straight.</p>
+    <div class="term">
+      <div class="term-bar"><i style="background:#f26d6d"></i><i style="background:#f2a541"></i><i style="background:#2dd4bf"></i><span>satish@portfolio: ~/ask</span></div>
+      <div class="term-body" id="termBody" aria-live="polite"></div>
+      <div class="term-qs" id="termQs"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap foot">
+    <h2>Let's build systems that <em>don't fall over.</em></h2>
+    <p>Backend, platform, distributed systems, applied AI — if it involves events, scale, or identity, I'm interested. Currently at Cisco, based in Bengaluru.</p>
+    <div class="foot-links">
+      <a class="btn btn-primary" href="mailto:satish.maurya.iit.bhu@gmail.com">satish.maurya.iit.bhu@gmail.com</a>
+      <a class="btn btn-ghost" href="https://linkedin.com/in/satish2002ml" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </div>
+  <div class="wrap foot-meta">
+    <span>© 2026 Satish Maurya</span>
+    <span>go · python · kafka · redis · zero-egress by default</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- hero event-stream canvas ---------- */
+  var canvas = document.getElementById("stream");
+  var ctx = canvas.getContext("2d");
+  var W = 0, H = 0, packets = [], raf = null, running = true;
+  var COLORS = ["#2dd4bf", "#f2a541", "#6db3f2", "#a7f3ea"];
+  function sizeCanvas(){
+    var r = canvas.parentElement.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function spawn(anywhere){
+    var lane = Math.random();
+    return {
+      x: anywhere ? Math.random() * W : -20,
+      lane: lane,
+      speed: 0.6 + Math.random() * 1.7,
+      amp: 14 + Math.random() * 42,
+      freq: 0.0016 + Math.random() * 0.0028,
+      phase: Math.random() * Math.PI * 2,
+      r: 1.4 + Math.random() * 2.4,
+      c: COLORS[(Math.random() * COLORS.length) | 0]
+    };
+  }
+  function drawStatic(){
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < packets.length; i++){
+      var p = packets[i];
+      var y = p.lane * H + Math.sin(p.x * p.freq * 6.28 + p.phase) * p.amp;
+      ctx.beginPath(); ctx.arc(p.x, y, p.r, 0, 6.29);
+      ctx.fillStyle = p.c; ctx.globalAlpha = 0.75; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function tick(){
+    if (!running) return;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < packets.length; i++){
+      var p = packets[i];
+      p.x += p.speed;
+      if (p.x > W + 24) packets[i] = spawn(false);
+      var y = p.lane * H + Math.sin(p.x * p.freq * 6.28 + p.phase) * p.amp;
+      var y0 = p.lane * H + Math.sin((p.x - 26) * p.freq * 6.28 + p.phase) * p.amp;
+      ctx.beginPath(); ctx.moveTo(p.x - 26, y0); ctx.lineTo(p.x, y);
+      ctx.strokeStyle = p.c; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x, y, p.r, 0, 6.29);
+      ctx.fillStyle = p.c; ctx.globalAlpha = 0.9; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(tick);
+  }
+  function initCanvas(){
+    sizeCanvas();
+    var n = Math.max(36, Math.min(110, (W / 11) | 0));
+    packets = [];
+    for (var i = 0; i < n; i++) packets.push(spawn(true));
+    if (reduced) { drawStatic(); return; }
+    cancelAnimationFrame(raf); tick();
+  }
+  initCanvas();
+  var rzT;
+  window.addEventListener("resize", function(){ clearTimeout(rzT); rzT = setTimeout(initCanvas, 180); });
+  if ("IntersectionObserver" in window && !reduced){
+    new IntersectionObserver(function(es){
+      running = es[0].isIntersecting;
+      if (running) { cancelAnimationFrame(raf); tick(); }
+    }).observe(canvas);
+  }
+
+  /* ---------- counters + bars + reveal ---------- */
+  function animateCount(el){
+    var target = parseFloat(el.getAttribute("data-count"));
+    var dec = parseInt(el.getAttribute("data-dec") || "0", 10);
+    if (reduced){ el.textContent = target.toLocaleString("en-IN",{minimumFractionDigits:dec,maximumFractionDigits:dec}); return; }
+    var t0 = null, dur = 1400;
+    function step(t){
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / dur);
+      var eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = (target * eased).toLocaleString("en-IN",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        en.target.classList.add("in");
+        en.target.querySelectorAll("[data-count]").forEach(animateCount);
+        en.target.querySelectorAll(".bar i").forEach(function(b){ b.style.width = b.getAttribute("data-w") + "%"; });
+        io.unobserve(en.target);
+      });
+    }, {threshold: 0.12});
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+    var stats = document.querySelector(".stats");
+    var io2 = new IntersectionObserver(function(es){
+      if (es[0].isIntersecting){ stats.querySelectorAll("[data-count]").forEach(animateCount); io2.disconnect(); }
+    }, {threshold: 0.3});
+    io2.observe(stats);
+  } else {
+    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+    document.querySelectorAll("[data-count]").forEach(animateCount);
+    document.querySelectorAll(".bar i").forEach(function(b){ b.style.width = b.getAttribute("data-w") + "%"; });
+  }
+
+  /* ---------- copy email ---------- */
+  var copyBtn = document.getElementById("copyEmail");
+  copyBtn.addEventListener("click", function(){
+    var email = "satish.maurya.iit.bhu@gmail.com";
+    function done(){ copyBtn.textContent = "Copied ✓"; setTimeout(function(){ copyBtn.textContent = "Copy email"; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(email).then(done, function(){ copyBtn.textContent = email; });
+    } else {
+      copyBtn.textContent = email;
+    }
+  });
+
+  /* ---------- system explorer ---------- */
+  var NODES = {
+    ingest: {tag:"websocket · go", title:"Event ingestion", body:"The front door. Live WebSocket streams carry security events from ASA and FTD firewalls, syslog sources, and file, malware, intrusion and AI Defense detectors into the platform.", points:["Owned ingestion + event processing end to end","Killed a 30-second WebSocket connect delay","Fixed the JWT refresh-on-401 path so streams survive token expiry"]},
+    parse: {tag:"go parsers", title:"Event parsers", body:"Every event type gets a dedicated Go parser that normalises raw device payloads into a common internal model, with Redis-backed tenant lookups on the hot path.", points:["Parsers for ASA, FTD, syslog, file, malware, intrusion, AI Defense","Fixed a concurrent-map crash under parallel load","Closed two high-severity parser bugs"]},
+    identity: {tag:"piam · jwt · mtls", title:"Identity cutover", body:"Led the migration of service identity to PIAM-issued JWTs carrying enterprise and product-instance IDs — the change that lets every downstream system agree on who a tenant is.", points:["JWT identity cutover incl. tenant merge handling","mTLS-secured Subscription Service","Cloud-producer registration"]},
+    config: {tag:"cell architecture", title:"Config Service", body:"Designed a cell-based Config Service that places each tenant on a Kafka cell, so blast radius stays small and scaling is a placement decision, not a rewrite.", points:["Tenant → Kafka cell placement","Redis/Valkey read-through cache","Pub/sub cache invalidation"]},
+    kafka: {tag:"kafka · fan-out", title:"Kafka cells & fan-out", body:"Events land on tenant cells and a FanOut consumer distributes them to downstream subscribers without coupling producers to consumers.", points:["FanOut consumer design + build","Feature-flagged Kafka notifications","Kinesis in the wider pipeline"]},
+    cache: {tag:"redis / valkey", title:"Cache layer", body:"Redis does double duty: tenant lookups during parsing and a read-through cache in front of config, kept honest by pub/sub invalidation.", points:["Tenant lookups on the ingestion hot path","Fixed a cache-refresh bug that served stale data","Read-through + pub/sub invalidation pattern"]},
+    notify: {tag:"api · kafka", title:"Subscription notifications", body:"Shipped the subscription term-end API so customers hear about expiring terms before they lapse — notifications ride Kafka behind a feature flag for safe rollout.", points:["Term-end API design + delivery","Feature-flagged Kafka notification path","Safe, gradual rollout"]},
+    observe: {tag:"splunk · pagerduty", title:"Observability & on-call", body:"If it pages, it should explain itself. Splunk metrics across ingestion, and the operational scaffolding for a production service.", points:["Splunk metrics for event processing","First US production deploy of the SNA service","Probes, CI/Sonar gates, PagerDuty, runbooks"]},
+    scale: {tag:"load testing", title:"Scale testing", body:"Proving headroom before customers find the ceiling: Network Discovery pushed to 3M CHO and the V3 stream APIs exercised under load.", points:["Network Discovery tested to 3M CHO","V3 stream API scale testing","Bottlenecks found in test, not in prod"]}
+  };
+  var detail = document.getElementById("detail");
+  var nodeEls = document.querySelectorAll(".node");
+  function showNode(key){
+    var n = NODES[key];
+    if (!n) return;
+    nodeEls.forEach(function(el){ el.classList.toggle("active", el.getAttribute("data-node") === key); });
+    detail.innerHTML = '<span class="tag">' + n.tag + '</span><h3>' + n.title + '</h3><p>' + n.body + '</p><ul>' +
+      n.points.map(function(p){ return "<li>" + p + "</li>"; }).join("") + "</ul>";
+  }
+  nodeEls.forEach(function(el){
+    el.addEventListener("click", function(){ showNode(el.getAttribute("data-node")); });
+    el.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); showNode(el.getAttribute("data-node")); }
+    });
+  });
+  showNode("ingest");
+
+  /* ---------- skills ---------- */
+  var SKILLS = [
+    ["Go","lang"],["Python","lang"],["JavaScript","lang"],
+    ["Kafka","stream"],["WebSocket","stream"],["gRPC","stream"],["Redis / Valkey","stream"],["Kinesis","stream"],["SQLite · FTS5","stream"],
+    ["AWS","cloud"],["Docker","cloud"],["Jenkins CI/CD","cloud"],["Splunk","cloud"],["PagerDuty","cloud"],["Sonar","cloud"],["Git / GitHub","cloud"],
+    ["JWT","sec"],["mTLS","sec"],["Argon2id","sec"],["CSRF & sessions","sec"],["PII scrubbing","sec"],
+    ["DSA","core"],["DBMS","core"],["Operating systems","core"],["Networking","core"],["OOP","core"],["Distributed systems","core"]
+  ];
+  var CAT = {lang:"language",stream:"streaming",cloud:"cloud",sec:"security",core:"cs core"};
+  var grid = document.getElementById("skillGrid");
+  grid.innerHTML = SKILLS.map(function(s){
+    return '<div class="skill" data-cat="' + s[1] + '">' + s[0] + ' <small>' + CAT[s[1]] + '</small></div>';
+  }).join("");
+  document.getElementById("filters").addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    this.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b === btn); });
+    var f = btn.getAttribute("data-f");
+    grid.querySelectorAll(".skill").forEach(function(el){
+      el.classList.toggle("hide", f !== "all" && el.getAttribute("data-cat") !== f);
+    });
+  });
+
+  /* ---------- terminal Q&A ---------- */
+  var QA = [
+    ["whoami", "Satish Maurya — Software Developer at Cisco since Oct 2024, based in Bengaluru. IIT (BHU) mechanical engineer (2024) turned backend/platform engineer."],
+    ["what do you build at cisco?", "The ingestion layer for security telemetry: WebSocket streams from ASA/FTD firewalls and malware, intrusion, file, syslog and AI Defense events, parsed in Go, routed through Kafka cells, cached in Redis/Valkey, identified by PIAM JWTs."],
+    ["hardest bug you've killed?", "A concurrent-map crash in the parsers under parallel load — and a 30-second WebSocket connect delay hiding in the connection path. Both found, root-caused and fixed in production code."],
+    ["what's arogya vault?", "My own privacy-first AI health vault: upload lab PDFs, get biomarker extraction and trends, medication tracking, a Doctor Brief, and grounded Q&A — with PII scrubbing, Argon2id, and a zero-egress deployment. FastAPI + SQLite + hybrid RAG with multi-provider failover."],
+    ["why hire a mechanical engineer?", "Because systems are systems. I bring 1,200+ DSA problems, a 2016 LeetCode Knight rating, and two years of production distributed-systems work at Cisco. The degree taught me rigour; the code speaks for itself."],
+    ["how do i reach you?", "satish.maurya.iit.bhu@gmail.com — or LinkedIn: linkedin.com/in/satish2002ml. Bengaluru-based, open to backend / platform / applied-AI conversations."]
+  ];
+  var termBody = document.getElementById("termBody");
+  var termQs = document.getElementById("termQs");
+  var typeTimer = null;
+  function ask(i){
+    termQs.querySelectorAll("button").forEach(function(b, j){ b.classList.toggle("on", i === j); });
+    clearInterval(typeTimer);
+    var q = QA[i][0], a = QA[i][1];
+    termBody.innerHTML = '<span class="q">$ ' + q + '</span>\n<span class="a"></span><span class="caret"></span>';
+    var target = termBody.querySelector(".a");
+    if (reduced){ target.textContent = a; termBody.querySelector(".caret").remove(); return; }
+    var k = 0;
+    typeTimer = setInterval(function(){
+      k += 3;
+      target.textContent = a.slice(0, k);
+      if (k >= a.length){
+        clearInterval(typeTimer);
+        var c = termBody.querySelector(".caret");
+        if (c) c.remove();
+      }
+    }, 14);
+  }
+  QA.forEach(function(pair, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "$ " + pair[0];
+    b.addEventListener("click", function(){ ask(i); });
+    termQs.appendChild(b);
+  });
+  ask(0);
+})();
+</script>
+</body>
+</html>
